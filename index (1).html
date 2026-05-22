@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AttendX — Attendance Management</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-bg"></div>
+  <div class="auth-orb o1"></div>
+  <div class="auth-orb o2"></div>
+  <div class="auth-orb o3"></div>
+
+  <div class="auth-card" id="auth-card">
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="auth-logo-icon">📋</div>
+      <div class="auth-logo-text">Attend<span>X</span></div>
+    </div>
+
+    <!-- Sign In / Register Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab"        onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="auth-title">Welcome back 👋</div>
+      <div class="auth-sub">Sign in to manage your team's attendance</div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="login-email" placeholder="admin@company.com" value="admin@attendx.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="login-pass" placeholder="••••••••" value="admin123">
+      </div>
+
+      <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+
+      <div class="auth-demo">
+        Demo: <b>admin@attendx.com</b> / <b>admin123</b>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-form" style="display:none">
+      <div class="auth-title">Create account ✨</div>
+      <div class="auth-sub">Join AttendX to get started</div>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" type="text" id="reg-name" placeholder="John Smith">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="reg-email" placeholder="you@company.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="reg-pass" placeholder="Min 6 characters">
+      </div>
+
+      <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+
+<!--MAIN APP-->
+
+<div id="app">
+
+<!--  SIDEBAR  -->
+  <div class="sidebar">
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <div class="logo-icon">📋</div>
+      <div class="logo-text">Attend<span>X</span></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Dashboard
+      </div>
+
+      <div class="nav-item" onclick="navigate('attendance')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M9 12l2 2 4-4"/>
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        Mark Attendance
+        <span class="nav-badge" id="pending-badge">0</span>
+      </div>
+
+      <div class="nav-item" onclick="navigate('calendar')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        Calendar
+      </div>
+
+      <div class="nav-section">Management</div>
+
+      <div class="nav-item" onclick="navigate('employees')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Employees
+      </div>
+
+      <div class="nav-item" onclick="navigate('leaves')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="9" y1="13" x2="15" y2="13"/>
+          <line x1="9" y1="17" x2="15" y2="17"/>
+        </svg>
+        Leaves
+        <span class="nav-badge" id="leave-badge">0</span>
+      </div>
+
+      <div class="nav-item" onclick="navigate('reports')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6"  y1="20" x2="6"  y2="14"/>
+        </svg>
+        Reports
+      </div>
+
+      <div class="nav-section">Account</div>
+
+      <div class="nav-item" onclick="navigate('profile')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M20 21a8 8 0 1 0-16 0"/>
+        </svg>
+        My Profile
+      </div>
+
+      <div class="nav-item" onclick="navigate('settings')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        Settings
+      </div>
+    </nav>
+
+    <!-- Logged-in user shortcut -->
+    <div class="sidebar-user" onclick="navigate('profile')">
+      <div class="user-av" id="sidebar-user-av">A</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-user-name">Admin User</div>
+        <div class="user-role" id="sidebar-user-role">Administrator</div>
+      </div>
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--muted);flex-shrink:0">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </div>
+  </div>
+  <!-- END SIDEBAR -->
+
+
+  <!--  MAIN CONTENT AREA  -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+
+      <div class="topbar-search">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--muted);flex-shrink:0">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" placeholder="Search employees..." id="global-search" oninput="globalSearch(this.value)">
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Notifications -->
+        <div class="icon-btn" style="position:relative" onclick="toggleNotif()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <div class="notif-dot"></div>
+          <!-- Notification Dropdown -->
+          <div class="notification-panel" id="notif-panel">
+            <div class="notif-header">
+              <div class="notif-title">Notifications</div>
+              <span style="font-size:12px;color:var(--accent2);cursor:pointer">Mark all read</span>
+            </div>
+            <div id="notif-list"></div>
+          </div>
+        </div>
+
+        <!-- Profile -->
+        <div class="icon-btn" onclick="navigate('profile')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M20 21a8 8 0 1 0-16 0"/>
+          </svg>
+        </div>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode">🌙</div>
+
+        <!-- Logout -->
+        <div class="icon-btn" onclick="doLogout()" title="Logout">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <!-- END TOP BAR -->
+
+
+    <!-- PAGE: DASHBOARD -->
+    <div class="page-content" id="page-dashboard">
+      <!-- Stat cards injected by JS -->
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <!-- Charts row -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Weekly Attendance Overview</div>
+          <div class="bar-chart" id="bar-chart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Today's Breakdown</div>
+          <div class="donut-wrap">
+            <canvas id="donut-canvas" width="140" height="140"></canvas>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity + Pending leaves -->
+      <div class="grid-2">
+        <div class="chart-card">
+          <div class="section-header">
+            <div class="section-title">Recent Activity</div>
+          </div>
+          <div class="activity-list" id="activity-list"></div>
+        </div>
+        <div class="chart-card">
+          <div class="section-header">
+            <div class="section-title">Pending Leaves</div>
+            <button class="btn-sm" onclick="navigate('leaves')">View All</button>
+          </div>
+          <div id="pending-leaves-list"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- PAGE: MARK ATTENDANCE -->
+    <div class="page-content hidden" id="page-attendance">
+      <div class="attend-toolbar">
+        <input type="date" id="attend-date" onchange="renderAttendance()">
+        <button class="btn-sm btn-accent" onclick="markAll('P')">✓ Mark All Present</button>
+        <button class="btn-sm" onclick="markAll('A')" style="border-color:var(--red);color:var(--red)">✗ Mark All Absent</button>
+        <button class="btn-sm" onclick="saveAttendance()">💾 Save</button>
+        <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap" id="attend-summary"></div>
+      </div>
+      <div class="attend-grid" id="attend-grid"></div>
+    </div>
+
+
+    <!-- PAGE: CALENDAR-->
+    <div class="page-content hidden" id="page-calendar">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div>
+          <div class="calendar-wrap">
+            <div class="cal-header">
+              <button class="cal-nav" onclick="calNav(-1)">‹</button>
+              <div class="cal-title" id="cal-month-label"></div>
+              <button class="cal-nav" onclick="calNav(1)">›</button>
+            </div>
+            <div class="cal-grid" id="cal-day-names"></div>
+            <div class="cal-grid" id="cal-days"></div>
+          </div>
+          <!-- Legend -->
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span style="font-size:12px;color:var(--muted)">Present</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div><span style="font-size:12px;color:var(--muted)">Absent</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div><span style="font-size:12px;color:var(--muted)">Leave</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div><span style="font-size:12px;color:var(--muted)">Holiday</span></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="section-title" style="margin-bottom:20px">Monthly Summary</div>
+          <div id="cal-monthly-stats"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- PAGE: EMPLOYEES -->
+    <div class="page-content hidden" id="page-employees">
+      <div class="table-card">
+        <div class="table-header">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="section-title">All Employees</div>
+            <span style="font-size:13px;color:var(--muted)" id="emp-count"></span>
+          </div>
+          <div style="display:flex;gap:10px">
+            <input class="form-input" style="width:200px;padding:9px 14px;font-size:13px" placeholder="Search..." id="emp-search" oninput="filterEmployees()">
+            <select class="filter-select" id="emp-dept-filter" onchange="filterEmployees()">
+              <option value="">All Departments</option>
+            </select>
+            <button class="btn-sm btn-accent" onclick="openAddEmployee()">+ Add Employee</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Role</th>
+                <th>Join Date</th>
+                <th>Attendance %</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="emp-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- PAGE: LEAVES-->
+    <div class="page-content hidden" id="page-leaves">
+      <!-- Leave balance cards -->
+      <div class="leave-bal" id="leave-balance-cards"></div>
+
+      <!-- Apply leave form -->
+      <div class="leave-form-card">
+        <div class="section-title" style="margin-bottom:20px">Apply for Leave</div>
+
+        <div class="form-row" style="margin-bottom:16px">
+          <div class="form-group2">
+            <label>Employee</label>
+            <select class="form-input2" id="leave-emp"></select>
+          </div>
+          <div class="form-group2">
+            <label>Leave Type</label>
+            <select class="form-input2" id="leave-type">
+              <option>Sick Leave</option>
+              <option>Casual Leave</option>
+              <option>Annual Leave</option>
+              <option>Maternity/Paternity</option>
+              <option>Unpaid Leave</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom:16px">
+          <div class="form-group2">
+            <label>From Date</label>
+            <input class="form-input2" type="date" id="leave-from">
+          </div>
+          <div class="form-group2">
+            <label>To Date</label>
+            <input class="form-input2" type="date" id="leave-to">
+          </div>
+        </div>
+
+        <div class="form-group2" style="margin-bottom:16px">
+          <label>Reason</label>
+          <textarea class="form-input2" id="leave-reason" placeholder="Brief reason..."></textarea>
+        </div>
+
+        <button class="btn-primary" style="width:auto;padding:12px 32px" onclick="applyLeave()">Submit Request</button>
+      </div>
+
+      <!-- Leaves table -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="section-title">Leave Requests</div>
+          <div style="display:flex;gap:8px">
+            <button class="chip active" onclick="filterLeaves('all',this)">All</button>
+            <button class="chip"        onclick="filterLeaves('Pending',this)">Pending</button>
+            <button class="chip"        onclick="filterLeaves('Approved',this)">Approved</button>
+            <button class="chip"        onclick="filterLeaves('Rejected',this)">Rejected</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th><th>Type</th><th>From</th><th>To</th>
+              <th>Days</th><th>Reason</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leave-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!--PAGE: REPORTS-->
+    <div class="page-content hidden" id="page-reports">
+      <div class="report-filters">
+        <select class="filter-select" id="rep-month" onchange="renderReports()">
+          <option>January</option><option>February</option><option>March</option>
+          <option>April</option><option>May</option><option>June</option>
+          <option>July</option><option>August</option><option>September</option>
+          <option>October</option><option>November</option><option>December</option>
+        </select>
+        <select class="filter-select" id="rep-dept" onchange="renderReports()">
+          <option value="">All Departments</option>
+        </select>
+        <button class="btn-sm btn-accent" onclick="exportReport()">⬇ Export CSV</button>
+      </div>
+
+      <div class="report-cards" id="report-cards"></div>
+
+      <div class="table-card">
+        <div class="table-header"><div class="section-title">Detailed Attendance Report</div></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th><th>Department</th><th>Total Days</th>
+              <th>Present</th><th>Absent</th><th>Late</th><th>Leaves</th><th>Attendance %</th>
+            </tr>
+          </thead>
+          <tbody id="report-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!--PAGE: PROFILE-->
+    <div class="page-content hidden" id="page-profile">
+      <div class="profile-header" id="profile-header"></div>
+      <div class="profile-grid">
+        <div class="profile-section">
+          <div class="profile-section-title">📋 Personal Information</div>
+          <div id="profile-info"></div>
+        </div>
+        <div class="profile-section">
+          <div class="profile-section-title">📊 Attendance Summary</div>
+          <div id="profile-attendance"></div>
+        </div>
+        <div class="profile-section">
+          <div class="profile-section-title">🔒 Change Password</div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Current Password</label>
+            <input class="form-input" type="password" id="cur-pass" placeholder="••••••••">
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">New Password</label>
+            <input class="form-input" type="password" id="new-pass" placeholder="••••••••">
+          </div>
+          <div class="form-group" style="margin-bottom:18px">
+            <label class="form-label">Confirm Password</label>
+            <input class="form-input" type="password" id="confirm-pass" placeholder="••••••••">
+          </div>
+          <button class="btn-sm btn-accent" onclick="changePassword()">Update Password</button>
+        </div>
+        <div class="profile-section">
+          <div class="profile-section-title">✏️ Edit Profile</div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" type="text" id="edit-name" placeholder="Your name">
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" id="edit-email" placeholder="your@email.com">
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Phone</label>
+            <input class="form-input" type="tel" id="edit-phone" placeholder="+91 00000 00000">
+          </div>
+          <div class="form-group" style="margin-bottom:18px">
+            <label class="form-label">Department</label>
+            <input class="form-input" type="text" id="edit-dept" placeholder="Department">
+          </div>
+          <button class="btn-sm btn-accent" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!--PAGE: SETTINGS-->
+    <div class="page-content hidden" id="page-settings">
+      <div class="settings-grid">
+        <!-- Work Schedule -->
+        <div class="settings-card">
+          <div class="settings-title">⏰ Work Schedule</div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label class="form-label">Work Start Time</label>
+            <input class="form-input" type="time" id="work-start" value="09:00">
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label class="form-label">Work End Time</label>
+            <input class="form-input" type="time" id="work-end" value="18:00">
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label class="form-label">Late Threshold (minutes)</label>
+            <input class="form-input" type="number" id="late-threshold" value="15" min="1" max="60">
+          </div>
+          <button class="btn-sm btn-accent" onclick="saveSettings()">Save Schedule</button>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-card">
+          <div class="settings-title">🔔 Notifications</div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Daily Reminders</div>
+              <div class="toggle-sub">Get reminded to mark attendance</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Leave Alerts</div>
+              <div class="toggle-sub">Notify on leave requests</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Absentee Alerts</div>
+              <div class="toggle-sub">Alert when someone is absent</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Monthly Reports</div>
+              <div class="toggle-sub">Auto-generate monthly summary</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <!-- Holidays (full width) -->
+        <div class="settings-card" style="grid-column:1/-1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="settings-title" style="margin:0">🎉 Holidays</div>
+            <button class="btn-sm btn-accent" onclick="openAddHoliday()">+ Add Holiday</button>
+          </div>
+          <div class="holiday-list" id="holiday-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- END MAIN CONTENT AREA -->
+</div>
+<!-- END APP -->
+
+
+<!--MODAL: Add / Edit Employee -->
+<div class="modal-overlay hidden" id="modal-add-emp">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="emp-modal-title">Add Employee</span>
+      <span class="modal-close" onclick="closeModal('modal-add-emp')">×</span>
+    </div>
+
+    <div class="form-row" style="margin-bottom:14px">
+      <div class="form-group2"><label>Full Name</label><input class="form-input2" id="emp-name"  placeholder="John Smith"></div>
+      <div class="form-group2"><label>Email</label>    <input class="form-input2" id="emp-email" type="email" placeholder="john@company.com"></div>
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <div class="form-group2">
+        <label>Department</label>
+        <select class="form-input2" id="emp-dept">
+          <option>Engineering</option><option>Design</option><option>Marketing</option>
+          <option>Sales</option><option>HR</option><option>Finance</option><option>Operations</option>
+        </select>
+      </div>
+      <div class="form-group2"><label>Role</label><input class="form-input2" id="emp-role" placeholder="Senior Engineer"></div>
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <div class="form-group2"><label>Phone</label>    <input class="form-input2" type="tel"  id="emp-phone"    placeholder="+91 98765 43210"></div>
+      <div class="form-group2"><label>Join Date</label><input class="form-input2" type="date" id="emp-joindate"></div>
+    </div>
+    <div class="form-group2" style="margin-bottom:14px">
+      <label>Address</label><input class="form-input2" id="emp-address" placeholder="City, State">
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <div class="form-group2"><label>Salary (₹)</label><input class="form-input2" type="number" id="emp-salary" placeholder="50000"></div>
+      <div class="form-group2">
+        <label>Employee Type</label>
+        <select class="form-input2" id="emp-type">
+          <option>Full-time</option><option>Part-time</option><option>Contract</option><option>Intern</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-add-emp')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="saveEmployee()">Save Employee</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: Add Holiday -->
+<div class="modal-overlay hidden" id="modal-add-holiday">
+  <div class="modal">
+    <div class="modal-title">
+      Add Holiday
+      <span class="modal-close" onclick="closeModal('modal-add-holiday')">×</span>
+    </div>
+
+    <div class="form-group2" style="margin-bottom:14px">
+      <label>Holiday Name</label>
+      <input class="form-input2" id="holiday-name" placeholder="e.g. Diwali">
+    </div>
+    <div class="form-group2" style="margin-bottom:14px">
+      <label>Date</label>
+      <input class="form-input2" type="date" id="holiday-date">
+    </div>
+    <div class="form-group2" style="margin-bottom:14px">
+      <label>Type</label>
+      <select class="form-input2" id="holiday-type">
+        <option>National</option><option>State</option><option>Optional</option>
+      </select>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-add-holiday')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="addHoliday()">Add Holiday</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- TOAST NOTIFICATION CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+
+<!--EXTERNAL JAVASCRIPT-->
+<script src="app.js"></script>
+
+</body>
+</html>
